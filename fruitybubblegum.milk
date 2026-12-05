@@ -1,0 +1,216 @@
+MILKDROP_PRESET_VERSION=201
+PSVERSION=3
+PSVERSION_WARP=2
+PSVERSION_COMP=3
+
+[preset00]
+fRating=5.000000
+fGammaAdj=1.000000
+fDecay=0.980000
+fVideoEchoZoom=1.000000
+fVideoEchoAlpha=0.000000
+nVideoEchoOrientation=0
+nWaveMode=0
+bAdditiveWaves=0
+bWaveDots=0
+bWaveThick=0
+bModWaveAlphaByVolume=0
+bMaximizeWaveColor=0
+bTexWrap=1
+bDarkenCenter=0
+bRedBlueStereo=0
+bBrighten=0
+bDarken=0
+bSolarize=0
+bInvert=0
+
+fWaveAlpha=0.000000
+fWaveScale=0.000000
+fWaveSmoothing=0.000000
+fWaveParam=0.000000
+fModWaveAlphaStart=0.000000
+fModWaveAlphaEnd=0.000000
+fWarpAnimSpeed=1.000000
+fWarpScale=1.000000
+fZoomExponent=1.000000
+
+fShader=1.000000
+
+zoom=1.000000
+rot=0.000000
+cx=0.500000
+cy=0.500000
+dx=0.000000
+dy=0.000000
+warp=0.000000
+sx=1.000000
+sy=1.000000
+
+wave_r=0.000000
+wave_g=0.000000
+wave_b=0.000000
+wave_x=0.500000
+wave_y=0.500000
+
+ob_size=0.000000
+ob_r=0.000000
+ob_g=0.000000
+ob_b=0.000000
+ob_a=0.000000
+
+ib_size=0.000000
+ib_r=0.000000
+ib_g=0.000000
+ib_b=0.000000
+ib_a=0.000000
+
+nMotionVectorsX=0
+nMotionVectorsY=0
+mv_dx=0.000000
+mv_dy=0.000000
+mv_l=0.000000
+mv_r=0.000000
+mv_g=0.000000
+mv_b=0.000000
+mv_a=0.000000
+
+per_frame_init_1=q1=time;
+
+per_frame_1=q1=time+bass_att*0.30;
+
+// Hybrid: Radial tunnel zoom + smooth center + rounded liquid blobs.
+
+warp_1=`shader_body
+warp_2=`{
+warp_3=`    ret = tex2D(sampler_main, uv).xyz;
+warp_4=`}
+
+comp_1=`shader_body
+comp_2=`{
+comp_3=`    float2 p;
+comp_4=`    float3 c;
+comp_5=`    float3 c0;
+comp_6=`    float w0;
+comp_7=`    float wt;
+comp_8=`    float wp;
+comp_9=`    float wb;
+comp_10=`   float w;
+comp_11=`   float a;
+comp_12=`   float s;
+comp_13=`   float co;
+comp_14=`
+comp_15=`   // --- RADIAL TUNNEL ZOOM (NO FISHEYE BULGE, NO SWIRL) ---
+comp_16=`   float2 v1 = float2(0.50, 0.50);
+comp_17=`   float2 d1 = uv - v1;
+comp_18=`   float r1 = length(d1);
+comp_19=`   float smooth_r = sqrt(r1 * r1 + 0.004);
+comp_20=`   float2 dir1 = d1 / smooth_r;
+comp_21=`
+comp_22=`   float center_mask = smoothstep(0.0, 0.12, r1);
+comp_23=`   float tunnel_gain = lerp(1.10, 0.42, smoothstep(0.0, 0.85, r1));
+comp_24=`   float zoom_r = lerp(r1 * 0.72, pow(smooth_r, 1.28) * tunnel_gain * 0.85, center_mask);
+comp_25=`   float2 warped_uv = v1 + dir1 * zoom_r;
+comp_26=`
+comp_27=`   p.x = warped_uv.x;
+comp_28=`   p.y = warped_uv.y * texsize.y * texsize.z;
+comp_29=`
+comp_30=`   // --- ZOOM FOR ROUNDED BLOB LOBES ---
+comp_31=`   p = float2(0.14, 0.72) + (p - float2(0.14, 0.72)) * 0.075;
+comp_32=`
+comp_33=`   float T = time * 0.22 + q1 * 0.85;
+comp_34=`
+comp_35=`   c.x = clamp(1.0 - 0.56 * length(p - float2(0.12, 0.05)), 0.0, 1.0) * 2.0 - 1.0;
+comp_36=`   c.y = clamp(1.0 - 0.56 * length(p - float2(0.88, 0.02)), 0.0, 1.0) * 2.0 - 1.0;
+comp_37=`   c.z = clamp(1.0 - 0.56 * length(p - float2(0.50, 0.95)), 0.0, 1.0) * 2.0 - 1.0;
+comp_38=`
+comp_39=`   c0 = float3(0.0, 0.0, 0.0);
+comp_40=`   w0 = 0.0;
+comp_41=`
+comp_42=`   wt = -0.050000;
+comp_43=`   wp = 0.500500;
+comp_44=`   wb = 0.035000;
+comp_45=`
+comp_46=`   a = 1.6 + T * 0.55 * wt + (p.x + 0.7) * 19.0 * wp;
+comp_47=`   s = sin(a * 15.83);
+comp_48=`   co = cos(a * 15.83);
+comp_49=`   c.xz = float2(c.x * s + c.z * co, c.x * co - c.z * s);
+comp_50=`
+comp_51=`   a = c.z * c.x * wb + 1.7 + T * wt + (p.y + 1.1) * 13.0 * wp;
+comp_52=`   s = sin(a * 15.83);
+comp_53=`   co = cos(a * 15.83);
+comp_54=`   c.xy = float2(c.x * s + c.y * co, c.x * co - c.y * s);
+comp_55=`
+comp_56=`   a = c.x * c.y * wb + 2.4 - T * 0.65 * wt
+comp_57=`       + (p.x + p.y * (frac(0.0 / 2.0) - 0.25) * 3.0) * 14.0 * wp;
+comp_58=`   s = sin(a * 15.83);
+comp_59=`   co = cos(a * 15.83);
+comp_60=`   c.yz = float2(c.y * s + c.z * co, c.y * co - c.z * s);
+comp_61=`
+comp_62=`   a = c.y * c.z * wb + 1.6 - T * 0.55 * wt + (p.x + 0.7) * 19.0 * wp;
+comp_63=`   s = sin(a * 15.83);
+comp_64=`   co = cos(a * 15.83);
+comp_65=`   c.xz = float2(c.x * s + c.z * co, c.x * co - c.z * s);
+comp_66=`
+comp_67=`   a = c.z * c.x * wb + 1.7 - T * wt + (p.y + 1.1) * 13.0 * wp;
+comp_68=`   s = sin(a * 15.83);
+comp_69=`   co = cos(a * 15.83);
+comp_70=`   c.xy = float2(c.x * s + c.y * co, c.x * co - c.y * s);
+comp_71=`
+comp_72=`   w = 1.6;
+comp_73=`   c0 += c * w;
+comp_74=`   w0 += w;
+comp_75=`
+comp_76=`   for(int i = 1; i < 10; i++)
+comp_77=`   {
+comp_78=`       wt = (float(i * i) / 100.0 - 0.2) * 0.22;
+comp_79=`       wp = 0.5 + (float(i) + 1.0) * (float(i) + 1.5) * 0.0004;
+comp_80=`       wb = 0.03 + float(i) / 10.0 * 0.05;
+comp_81=`
+comp_82=`       p += float2(-c.y, c.x) * 0.0005 + c.xy * 0.0003;
+comp_83=`
+comp_84=`       a = 1.6 + T * 0.55 * wt + (p.x + 0.7) * 19.0 * wp;
+comp_85=`       s = sin(a * 15.83);
+comp_86=`       co = cos(a * 15.83);
+comp_87=`       c.xz = float2(c.x * s + c.z * co, c.x * co - c.z * s);
+comp_88=`
+comp_89=`       a = c.z * c.x * wb + 1.7 + T * wt + (p.y + 1.1) * 13.0 * wp;
+comp_90=`       s = sin(a * 15.83);
+comp_91=`       co = cos(a * 15.83);
+comp_92=`       c.xy = float2(c.x * s + c.y * co, c.x * co - c.y * s);
+comp_93=`
+comp_94=`       a = c.x * c.y * wb + 2.4 - T * 0.65 * wt
+comp_95=`           + (p.x + p.y * (frac(float(i) / 2.0) - 0.25) * 3.0) * 14.0 * wp;
+comp_96=`       s = sin(a * 15.83);
+comp_97=`       co = cos(a * 15.83);
+comp_98=`       c.yz = float2(c.y * s + c.z * co, c.y * co - c.z * s);
+comp_99=`
+comp_100=`      a = c.y * c.z * wb + 1.6 - T * 0.55 * wt + (p.x + 0.7) * 19.0 * wp;
+comp_101=`      s = sin(a * 15.83);
+comp_102=`      co = cos(a * 15.83);
+comp_103=`      c.xz = float2(c.x * s + c.z * co, c.x * co - c.z * s);
+comp_104=`
+comp_105=`      a = c.z * c.x * wb + 1.7 - T * wt + (p.y + 1.1) * 13.0 * wp;
+comp_106=`      s = sin(a * 15.83);
+comp_107=`      co = cos(a * 15.83);
+comp_108=`      c.xy = float2(c.x * s + c.y * co, c.x * co - c.y * s);
+comp_109=`
+comp_110=`      w = 1.6 - float(i) / 10.0;
+comp_111=`      c0 += c * w;
+comp_112=`      w0 += w;
+comp_113=`  } 
+comp_114=`
+comp_115=`  c0 = c0 / w0 * 1.40 + 0.5;
+comp_116=`
+comp_117=`  c0 = max(c0 - 0.13, 0.0);
+comp_118=`  c0 = saturate((c0 - 0.36) * 1.32 + 0.30);
+comp_119=`
+comp_120=`  float lum = dot(c0, float3(0.299, 0.587, 0.114));
+comp_121=`  c0 = lerp(float3(lum, lum, lum), c0, 1.68);
+comp_122=`  c0 = pow(saturate(c0 * 1.04), 1.06);
+comp_123=`
+comp_124=`  float ridge = length(sin(c0 * 3.14159265 * 3.0)) / 1.7320508;
+comp_125=`  c0 += pow(saturate(ridge), 24.0) * (0.18 + 0.55 * c0);
+comp_126=`
+comp_127=`  float depth_shade = lerp(1.04, 0.80, smoothstep(0.06, 0.88, r1));
+comp_128=`  ret = saturate(c0 * depth_shade);
+comp_129=`}
